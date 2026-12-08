@@ -8,42 +8,65 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#DFF3FF;--ink:#1D2B53;--ok:#2FBF71;--mal:#FF5D5D;--card:#fff;--sh:#b9d9ea}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.2 'Baloo 2','Trebuchet MS',system-ui,sans-serif;padding:env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom));max-width:720px;margin-inline:auto;user-select:none;-webkit-user-select:none}
 header{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
 h1{font-size:34px;margin:0;font-weight:800}
-h2{font-size:22px;margin:22px 4px 8px}
+h2{font-size:22px;margin:20px 4px 8px}
 button{font:inherit;color:inherit;cursor:pointer}
 #lock{font-size:28px;border:0;background:var(--card);border-radius:50%;width:56px;height:56px;box-shadow:0 3px 0 var(--sh)}
-.kids{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.kid{border:4px solid transparent;background:var(--card);border-radius:24px;padding:12px 8px;text-align:center;box-shadow:0 4px 0 var(--sh)}
+.tabs,.seg{display:flex;gap:6px;margin:4px 0 12px}
+.tabs button,.seg button{flex:1;border:0;border-radius:18px;padding:6px 2px;background:var(--card);box-shadow:0 3px 0 var(--sh);font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center}
+.seg button{font-size:20px;padding:10px}.tabs b{font-size:24px;line-height:1.1}
+.tabs .on,.seg .on{background:var(--ink);color:#fff}
+.date{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.date button{width:56px;height:56px;border:0;border-radius:50%;background:var(--card);box-shadow:0 3px 0 var(--sh);font-size:22px}
+.date button:disabled{opacity:.3}
+.date label{position:relative;flex:1;text-align:center;background:var(--card);border-radius:20px;padding:10px;font-size:24px;font-weight:800;box-shadow:0 3px 0 var(--sh)}
+.date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.kids{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kids.two{grid-template-columns:1fr 1fr}
+.kid{border:4px solid transparent;background:var(--card);border-radius:22px;padding:8px 4px;text-align:center;box-shadow:0 4px 0 var(--sh)}
 .kid.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,white)}
-.av{position:relative;display:inline-block;font-size:56px;line-height:1;min-height:84px}
-.av .ph{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid var(--c);display:block}
-.av .cam{position:absolute;right:-14px;bottom:-4px;font-size:24px;background:#fff;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;box-shadow:0 2px 0 var(--sh)}
-.nm{font-size:24px;font-weight:800}
-.st{font-size:38px;font-weight:800}
-.hy{font-size:15px;opacity:.7}
+.av{position:relative;display:inline-block;font-size:44px;line-height:1;min-height:64px}
+.av .ph{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--c);display:block}
+.av .cam{position:absolute;right:-12px;bottom:-4px;font-size:18px;background:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;box-shadow:0 2px 0 var(--sh)}
+.nm{font-size:19px;font-weight:800}.st{font-size:30px;font-weight:800}.hy{font-size:14px;opacity:.7}
+.ban{display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:10px 14px;margin-top:10px;background:var(--card);box-shadow:0 3px 0 var(--sh);font-size:17px}
+.ban.m{border-left:8px solid var(--ok)}.ban.e{border-left:8px solid var(--mal)}.ban i{opacity:.55;font-style:normal}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:520px){.grid{grid-template-columns:repeat(4,1fr)}}
-.tile{position:relative;aspect-ratio:1;border-radius:24px;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s}
+.tile{position:relative;aspect-ratio:1;border-radius:24px;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s}
 .tile:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
-.tile.p{background:var(--ok)}.tile.n{background:var(--mal)}
-.tile .e{font-size:54px;line-height:1}
-.tile .l{font-size:16px;font-weight:700}
+.tile.p{background:var(--ok)}.tile.n{background:var(--mal)}.tile.r{background:#3B82F6}.tile.no{opacity:.5}
+.tile .e{font-size:50px;line-height:1}.tile .l{font-size:15px;font-weight:700;line-height:1.05}
 .tile .v{position:absolute;top:6px;right:8px;background:#fff;color:var(--ink);border-radius:12px;padding:0 8px;font-size:16px;font-weight:800}
-.locked .tile{opacity:.5}
+.locked #v-dia .tile{opacity:.5}
 .path{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border-radius:24px;padding:14px;align-items:center;box-shadow:0 4px 0 var(--sh)}
 .s{font-size:28px;filter:grayscale(1) opacity(.3)}.s.f{filter:none}
 .prize{font-size:44px;margin-left:auto}
 .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
 #undo{border:0;background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:0 3px 0 var(--sh)}
-.chip{background:var(--card);border-radius:12px;padding:2px 8px;font-size:15px}
-.chip.n{color:#c0392b}
+.chip{background:var(--card);border-radius:12px;padding:2px 8px;font-size:15px}.chip.n{color:#c0392b}
+.per{background:var(--card);border-radius:24px;padding:12px 14px;margin-bottom:12px;box-shadow:0 4px 0 var(--sh)}
+.per h3{margin:0 0 6px;font-size:20px;text-transform:capitalize}
+.fila{display:grid;grid-template-columns:36px 1fr 96px;gap:10px;align-items:center;margin:6px 0}
+.mini{font-size:28px;line-height:1;text-align:center}.mp{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
+.bar{background:#EAF4FA;border-radius:10px;height:22px;overflow:hidden}.bar i{display:block;height:100%;border-radius:10px}
+.num{text-align:right;line-height:1.1}.num small{display:block;font-size:13px;opacity:.7;font-weight:600}.neg{color:#c0392b}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.medal{position:relative;background:var(--card);border-radius:20px;padding:10px 4px;text-align:center;box-shadow:0 3px 0 var(--sh);filter:grayscale(1) opacity(.45)}
+.medal.on{filter:none;background:#FFF4C2}
+.medal .e{display:block;font-size:40px;line-height:1.1}.medal .l{font-size:13px;line-height:1.05;display:block}
+.medal .x{position:absolute;top:4px;right:6px;font-size:13px;font-weight:800}
+.dar{margin-top:4px;border:0;border-radius:12px;background:var(--ok);color:#fff;padding:2px 8px;font-size:13px}
+.pend{position:absolute;top:2px;left:6px;font-size:16px}
+.pcan{margin-top:14px}
 .pop{position:fixed;font-size:46px;font-weight:800;pointer-events:none;z-index:9;animation:up .9s ease-out forwards}
 @keyframes up{from{opacity:1;transform:translate(-50%,0) scale(.6)}to{opacity:0;transform:translate(-50%,-130px) scale(1.4)}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:10px 16px;z-index:10}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:10px 16px;z-index:10;max-width:90vw;text-align:center}
 #msg{text-align:center;font-size:22px;padding:60px 10px}
 dialog{border:0;border-radius:28px;padding:20px;width:min(320px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.3);color:var(--ink)}
 dialog::backdrop{background:rgba(29,43,83,.5)}
@@ -51,39 +74,35 @@ dialog::backdrop{background:rgba(29,43,83,.5)}
 .dots i{width:18px;height:18px;border-radius:50%;background:#d6e4ee}.dots i.f{background:var(--ink)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pad button{font-weight:800;font-size:28px;height:64px;border:0;border-radius:18px;background:#EAF4FA}
-.tabs,.seg{display:flex;gap:8px;margin:4px 0 12px}
-.tabs button,.seg button{flex:1;border:0;border-radius:18px;padding:10px;background:var(--card);box-shadow:0 3px 0 var(--sh);font-weight:800;font-size:20px}
-.tabs .on,.seg .on{background:var(--ink);color:#fff}
-.date{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.date button{width:56px;height:56px;border:0;border-radius:50%;background:var(--card);box-shadow:0 3px 0 var(--sh);font-size:22px}
-.date button:disabled{opacity:.3}
-.date label{position:relative;flex:1;text-align:center;background:var(--card);border-radius:20px;padding:10px;font-size:24px;font-weight:800;box-shadow:0 3px 0 var(--sh)}
-.date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.per{background:var(--card);border-radius:24px;padding:12px 14px;margin-bottom:12px;box-shadow:0 4px 0 var(--sh)}
-.per h3{margin:0 0 6px;font-size:20px;text-transform:capitalize}
-.fila{display:grid;grid-template-columns:36px 1fr 96px;gap:10px;align-items:center;margin:6px 0}
-.mini{font-size:28px;line-height:1;text-align:center}.mp{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
-.bar{background:#EAF4FA;border-radius:10px;height:22px;overflow:hidden}.bar i{display:block;height:100%;border-radius:10px}
-.num{text-align:right;line-height:1.1}.num small{display:block;font-size:13px;opacity:.7;font-weight:600}.neg{color:#c0392b}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
 <header><h1>⭐ Marquitos</h1><button id="lock" aria-label="Candado de papá y mamá">🔒</button></header>
-<nav class="tabs"><button data-v="dia" class="on">📅 Día</button><button data-v="res">📊 Resumen</button></nav>
+<nav class="tabs">
+  <button data-v="dia" class="on"><b>📅</b>Día</button><button data-v="res"><b>📊</b>Resumen</button>
+  <button data-v="med"><b>🏅</b>Medallas</button><button data-v="pre"><b>🎁</b>Premios</button>
+</nav>
 <div id="msg">Cargando ⭐</div>
 <main id="app" hidden>
 <section id="v-dia">
   <div class="date"><button id="prev" aria-label="Día anterior">◀</button><label><span id="dtxt"></span><input type="date" id="fecha"></label><button id="next" aria-label="Día siguiente">▶</button></div>
   <div class="kids" id="kids"></div>
+  <div id="retos"></div>
   <h2 id="h-pos"></h2><div class="grid" id="pos"></div>
   <h2>Uy… ¡a mejorar!</h2><div class="grid" id="neg"></div>
-  <h2>Mi semana</h2><div class="path" id="path"></div>
+  <h2 id="h-sem">Mi semana</h2><div class="path" id="path"></div>
   <div class="foot"><button id="undo">↩️ Deshacer</button><span id="chips"></span></div>
 </section>
 <section id="v-res" hidden>
   <div class="seg"><button data-r="s" class="on">Semanas</button><button data-r="m">Meses</button></div>
   <div id="rlist"></div>
+</section>
+<section id="v-med" hidden><div id="mlist"></div></section>
+<section id="v-pre" hidden>
+  <div class="kids two" id="pkids"></div>
+  <h2>Premios</h2><div class="grid" id="prec"></div>
+  <div class="pcan" id="pcan"></div>
 </section>
 </main>
 <dialog id="dlg"><div class="dots" id="dots"></div><div class="pad" id="pad"></div></dialog>
@@ -91,13 +110,16 @@ dialog::backdrop{background:rgba(29,43,83,.5)}
 <div id="toast" hidden></div>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbzShpuVMRz1rckEEcfDdO2-yhnLndoHyqBAX86497GFwdCt8pFtUA-8gOrE-9ffDFkV3A/exec';
-let D = null, R = null, sel = 0, pin = null, lockT, fotoDe = 0, vista = 'dia', modo = 's', req = 0, loading = false;
+let D = null, R = null, M = null, P = null, sel = 0, selP = 0, pin = null, lockT, fotoDe = 0, vista = 'dia', modo = 's', req = 0, loading = false, sup = false, lp, tt;
+const $ = s => document.querySelector(s);
+const call = o => fetch(API + '?' + new URLSearchParams(o)).then(r => r.json());
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const hoy = () => ymd(new Date());
 let dia = hoy();
 const mover = n => { const d = new Date(dia + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
-const $ = s => document.querySelector(s);
-const call = o => fetch(API + '?' + new URLSearchParams(o)).then(r => r.json());
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const sig = n => (n > 0 ? '+' : '') + n;
+const ents = () => D.ninos.concat([D.equipo]);
 
 let ac;
 function tono(f, d = .12, t = 0) {
@@ -111,17 +133,18 @@ function tono(f, d = .12, t = 0) {
 }
 const bien = () => { tono(660); tono(880, .18, .1); };
 const mal = () => tono(200, .3);
+const fanfarria = () => { tono(523); tono(659, .12, .12); tono(784, .12, .24); tono(1047, .3, .36); };
+function aviso(t, ms = 2500) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, ms); }
 
-function aviso(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; setTimeout(() => e.hidden = true, 2500); }
-function sig(n) { return (n > 0 ? '+' : '') + n; }
+const mini = n => n.foto ? `<img class="mp" src="${n.foto}" alt="">` : n.emoji;
 function avatar(n, i) {
   const base = n.foto ? `<img class="ph" src="${n.foto}" alt="">` : n.emoji;
-  return `<span class="av" style="--c:${n.color}">${base}${pin ? `<span class="cam" data-foto="${i}">📷</span>` : ''}</span>`;
+  return `<span class="av" style="--c:${n.color}">${base}${pin && n !== D.equipo ? `<span class="cam" data-foto="${i}">📷</span>` : ''}</span>`;
 }
 
 function fechaUI() {
-  const t = hoy(), ayer = (() => { const d = new Date(t + "T12:00:00"); d.setDate(d.getDate() - 1); return ymd(d); })();
-  $('#dtxt').textContent = dia === t ? '📅 Hoy' : dia === ayer ? '📅 Ayer' : '📅 ' + new Date(dia + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  const t = hoy(), d = new Date(t + 'T12:00:00'); d.setDate(d.getDate() - 1);
+  $('#dtxt').textContent = dia === t ? '📅 Hoy' : dia === ymd(d) ? '📅 Ayer' : '📅 ' + new Date(dia + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
   $('#fecha').value = dia; $('#fecha').max = t; $('#next').disabled = dia >= t;
 }
 
@@ -129,39 +152,63 @@ function render() {
   document.body.classList.toggle('locked', !pin);
   $('#lock').textContent = pin ? '🔓' : '🔒';
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === vista));
-  $('#v-dia').hidden = vista !== 'dia'; $('#v-res').hidden = vista !== 'res';
-  if (vista === 'res') return renderRes();
+  ['dia', 'res', 'med', 'pre'].forEach(v => $('#v-' + v).hidden = v !== vista);
+  ({ dia: renderDia, res: renderRes, med: renderMed, pre: renderPre })[vista]();
+}
+
+function renderDia() {
   fechaUI();
-  const k = D.ninos[sel], esHoy = dia === hoy();
-  $('#kids').innerHTML = D.ninos.map((n, i) => {
+  const E = ents(), k = E[sel], eq = k === D.equipo, esHoy = dia === hoy();
+  $('#kids').innerHTML = E.map((n, i) => {
     const x = D.totales[n.nombre];
     return `<button class="kid ${i === sel ? 'on' : ''}" style="--c:${n.color}" data-i="${i}">${avatar(n, i)}<div class="nm">${n.nombre}</div><div class="st">⭐ ${x.dia}</div><div class="hy">semana ${x.semana}</div></button>`;
   }).join('');
+  const r = D.retos[k.nombre];
+  $('#retos').innerHTML = eq || !r ? '' :
+    (r.mision || pin ? `<button class="ban m" data-reto="mision">🎯 Misión de hoy: <b>${esc(r.mision) || '—'}</b> <i>${pin ? '✏️' : ''}</i></button>` : '') +
+    (r.evitar || pin ? `<button class="ban e" data-reto="evitar">🚫 Hoy evitamos: <b>${esc(r.evitar) || 'toca para elegir'}</b> <i>${pin ? '✏️' : ''}</i></button>` : '');
   $('#h-pos').textContent = `${k.nombre}: ¡bien hecho!`;
-  const tile = x => `<button class="tile ${x.puntos > 0 ? 'p' : 'n'}" data-t="${x.nombre}" data-p="${x.puntos}"><span class="v">${sig(x.puntos)}</span><span class="e">${x.emoji}</span><span class="l">${x.nombre}</span></button>`;
-  $('#pos').innerHTML = D.tareas.filter(x => x.puntos > 0).map(tile).join('');
-  $('#neg').innerHTML = D.tareas.filter(x => x.puntos < 0).map(tile).join('');
-  const t = D.totales[k.nombre], n = Math.min(D.meta, 30), lleno = Math.round(Math.max(0, Math.min(t.semana, D.meta)) / D.meta * n);
-  $('#path').innerHTML = Array.from({ length: n }, (_, i) => `<span class="s ${i < lleno ? 'f' : ''}">⭐</span>`).join('') + `<span class="prize">${D.premio}</span>`;
+  $('#h-sem').textContent = eq ? 'Semana del equipo' : 'Mi semana';
+  const tile = x => `<button class="tile ${x.puntos > 0 ? 'p' : 'n'}" data-t="${esc(x.nombre)}" data-p="${x.puntos}" data-d="${esc(x.desc)}" title="${esc(x.desc)}"><span class="v">${sig(x.puntos)}</span><span class="e">${x.emoji}</span><span class="l">${x.nombre}</span></button>`;
+  const ts = D.tareas.filter(x => (x.ambito === 'equipo') === eq);
+  $('#pos').innerHTML = ts.filter(x => x.puntos > 0).map(tile).join('');
+  $('#neg').innerHTML = ts.filter(x => x.puntos < 0).map(tile).join('');
+  const meta = eq ? D.metaEq : D.meta, t = D.totales[k.nombre], n = Math.min(meta, 30), lleno = Math.round(Math.max(0, Math.min(t.semana, meta)) / meta * n);
+  $('#path').innerHTML = Array.from({ length: n }, (_, i) => `<span class="s ${i < lleno ? 'f' : ''}">⭐</span>`).join('') + `<span class="prize">${eq ? D.premioEq : D.premio}</span>`;
   $('#undo').textContent = `↩️ Deshacer ${k.nombre}`;
-  $('#chips').innerHTML = D.delDia.length ? D.delDia.map(x => `<span class="chip ${x.p < 0 ? 'n' : ''}">${x.e} ${sig(x.p)} ${x.n}</span>`).join(' ') : `<span class="chip">${esHoy ? 'Hoy' : 'Ese día'} aún sin méritos</span>`;
+  $('#chips').innerHTML = D.delDia.length ? D.delDia.map(x => `<span class="chip ${x.p < 0 ? 'n' : ''}" title="${esc(x.nota)}">${x.e} ${sig(x.p)} ${x.n}</span>`).join(' ') : `<span class="chip">${esVoid(esHoy)} aún sin méritos</span>`;
 }
+const esVoid = h => h ? 'Hoy' : 'Ese día';
 
-const mini = n => n.foto ? `<img class="mp" src="${n.foto}" alt="">` : n.emoji;
 const etq = k => modo === 's'
   ? 'Semana del ' + new Date(k + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
   : new Date(k + '-15T12:00:00').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
 function renderRes() {
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.r === modo));
   if (!R) return $('#rlist').textContent = 'Cargando ⭐';
-  const arr = R[modo === 's' ? 'semanas' : 'meses'];
-  const max = Math.max(1, ...arr.flatMap(x => D.ninos.map(n => x.d[n.nombre].p - x.d[n.nombre].n)));
-  $('#rlist').innerHTML = arr.map((x, i) => `<div class="per"><h3>${etq(x.k)}${i === 0 ? ' (ahora)' : ''}</h3>` + D.ninos.map(n => {
+  const arr = R[modo === 's' ? 'semanas' : 'meses'], E = ents();
+  const max = Math.max(1, ...arr.flatMap(x => E.map(n => x.d[n.nombre].p - x.d[n.nombre].n)));
+  $('#rlist').innerHTML = arr.map((x, i) => `<div class="per"><h3>${etq(x.k)}${i === 0 ? ' (ahora)' : ''}</h3>` + E.map(n => {
     const v = x.d[n.nombre], net = v.p - v.n;
     return `<div class="fila"><span class="mini">${mini(n)}</span><span class="bar"><i style="width:${Math.max(0, net) / max * 100}%;background:${n.color}"></i></span><span class="num"><b class="${net < 0 ? 'neg' : ''}">⭐ ${net}</b><small>👍${v.p} 👎${v.n}</small></span></div>`;
   }).join('') + '</div>').join('');
 }
-async function cargarRes() { try { const r = await call({ accion: 'resumen' }); if (r.ok) { R = r; renderRes(); } } catch (e) { aviso('Sin conexión'); } }
+
+function renderMed() {
+  if (!M) return $('#mlist').textContent = 'Cargando ⭐';
+  $('#mlist').innerHTML = ents().map(n => `<h2>${mini(n)} ${n.nombre}</h2><div class="mgrid">` + (M.ninos[n.nombre] || []).map(m =>
+    `<div class="medal ${m.n ? 'on' : ''}" data-d="${esc(m.desc)}" title="${esc(m.desc)}"><span class="e">${m.e}</span><span class="l">${m.nombre}</span>` +
+    (m.n > 1 ? `<span class="x">×${m.n}</span>` : '') +
+    (m.pend ? (pin ? `<button class="dar" data-dar="${m.id}" data-n="${esc(n.nombre)}">🎁 +1 ⭐</button>` : '<span class="pend">🎁</span>') : '') + '</div>').join('') + '</div>').join('');
+}
+
+function renderPre() {
+  if (!P) return $('#prec').textContent = 'Cargando ⭐';
+  const k = D.ninos[selP], s = P.saldos[k.nombre];
+  $('#pkids').innerHTML = D.ninos.map((n, i) => `<button class="kid ${i === selP ? 'on' : ''}" style="--c:${n.color}" data-pi="${i}">${avatar(n, i).replace(/<span class="cam".*?<\/span>/, '')}<div class="nm">${n.nombre}</div><div class="st">⭐ ${P.saldos[n.nombre]}</div></button>`).join('');
+  $('#prec').innerHTML = P.rec.map(r => `<button class="tile r ${r.coste && s >= r.coste ? '' : 'no'}" data-rc="${esc(r.nombre)}" data-d="${esc(r.desc)}" title="${esc(r.desc)}"><span class="v">${r.coste ? '⭐ ' + r.coste : '—'}</span><span class="e">${r.emoji}</span><span class="l">${r.nombre}</span></button>`).join('');
+  $('#pcan').innerHTML = P.canjes.length ? 'Últimos canjes: ' + P.canjes.map(c => `<span class="chip">${c.e} ${c.n} · ${c.f.slice(8)}/${c.f.slice(5, 7)}</span>`).join(' ') : '';
+}
 
 async function cargar() {
   const my = ++req; loading = true;
@@ -173,6 +220,8 @@ async function cargar() {
   } catch (e) { if (my === req) { $('#msg').hidden = false; $('#msg').textContent = 'No se puede conectar 😕 Revisa la URL del script.'; } }
   finally { if (my === req) loading = false; }
 }
+const vistaCarga = () => { if (vista === 'res' && !R) cargarX('resumen', r => R = r); if (vista === 'med' && !M) cargarX('medallas', r => M = r); if (vista === 'pre' && !P) cargarX('premios', r => P = r); };
+async function cargarX(accion, set) { try { const r = await call({ accion }); if (r.ok) { set(r); render(); } } catch (e) { aviso('Sin conexión'); } }
 function irA(f) { dia = f; fechaUI(); cargar(); }
 
 function pop(el, p) {
@@ -181,7 +230,6 @@ function pop(el, p) {
   s.style.left = r.left + r.width / 2 + 'px'; s.style.top = r.top + r.height / 3 + 'px';
   document.body.append(s); s.addEventListener('animationend', () => s.remove());
 }
-
 function autolock() { clearTimeout(lockT); lockT = setTimeout(bloquear, 180000); }
 function bloquear() { pin = null; if (D) render(); }
 
@@ -207,14 +255,16 @@ function pedirPin() {
 async function puntuar(el) {
   if (!pin) return pedirPin();
   if (loading) return;
-  const k = D.ninos[sel], p = +el.dataset.p, t = D.totales[k.nombre];
-  t.dia += p; t.semana += p; R = null;
-  D.delDia.unshift({ n: k.nombre, e: el.querySelector('.e').textContent, p });
+  const k = ents()[sel], p = +el.dataset.p, t = D.totales[k.nombre], r = D.retos[k.nombre] || {};
+  const nota = el.dataset.t === 'Misión del día' ? r.mision : el.dataset.t === 'Reto a evitar' ? r.evitar : '';
+  t.dia += p; t.semana += p; R = M = P = null;
+  D.delDia.unshift({ n: k.nombre, e: el.querySelector('.e').textContent, p, nota: nota || '' });
   p > 0 ? bien() : mal(); if (navigator.vibrate) navigator.vibrate(p > 0 ? 30 : [60, 40, 60]);
   pop(el, p); render(); autolock();
   try {
-    const r = await call({ accion: 'anotar', nino: k.nombre, tarea: el.dataset.t, pin, fecha: dia });
-    if (!r.ok) { if (r.error === 'pin') bloquear(); aviso('No se pudo guardar'); cargar(); }
+    const x = await call({ accion: 'anotar', nino: k.nombre, tarea: el.dataset.t, pin, fecha: dia, nota: nota || '' });
+    if (!x.ok) { if (x.error === 'pin') bloquear(); aviso('No se pudo guardar'); cargar(); }
+    else if (x.nuevas && x.nuevas.length) { fanfarria(); aviso('🏅 ¡Medalla nueva! ' + x.nuevas.map(m => m.e + ' ' + m.nombre).join(', '), 4500); }
   } catch (e) { aviso('Sin conexión'); cargar(); }
 }
 
@@ -230,7 +280,6 @@ function reducir(file) {
     im.onerror = rej; im.src = URL.createObjectURL(file);
   });
 }
-
 $('#file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !pin) return;
   const n = D.ninos[fotoDe];
@@ -241,25 +290,54 @@ $('#file').onchange = async e => {
   } catch (err) { aviso('No se pudo guardar la foto'); }
 };
 
-document.addEventListener('click', e => {
-  const cam = e.target.closest('[data-foto]');
-  if (cam) { fotoDe = +cam.dataset.foto; return $('#file').click(); }
-  const kid = e.target.closest('.kid'); if (kid) { sel = +kid.dataset.i; return render(); }
-  const tile = e.target.closest('.tile'); if (tile) return puntuar(tile);
-  if (e.target.closest('#lock')) return pin ? bloquear() : pedirPin();
-  const tab = e.target.closest('.tabs button');
-  if (tab) { vista = tab.dataset.v; render(); if (vista === 'res' && !R) cargarRes(); return; }
-  const seg = e.target.closest('.seg button'); if (seg) { modo = seg.dataset.r; return renderRes(); }
-  if (e.target.closest('#prev')) return irA(mover(-1));
-  if (e.target.closest('#next')) return dia < hoy() && irA(mover(1));
-  if (e.target.closest('#fecha')) { try { $('#fecha').showPicker(); } catch (err) {} return; }
-  if (e.target.closest('#undo')) {
+// Tooltips: ratón = atributo title; móvil = mantener pulsado medio segundo
+document.addEventListener('touchstart', e => {
+  sup = false; const el = e.target.closest('[data-d]'); if (!el || !el.dataset.d) return;
+  lp = setTimeout(() => { sup = true; aviso(el.dataset.d, 3500); }, 550);
+}, { passive: true });
+['touchend', 'touchmove', 'touchcancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lp), { passive: true }));
+
+document.addEventListener('click', async e => {
+  if (sup) { sup = false; return; }
+  const T = s => e.target.closest(s);
+  if (T('[data-foto]')) { fotoDe = +T('[data-foto]').dataset.foto; return $('#file').click(); }
+  if (T('[data-dar]')) {
+    const b = T('[data-dar]'), r = await call({ accion: 'darmedalla', nino: b.dataset.n, medalla: b.dataset.dar, pin });
+    aviso(r.ok ? '+1 ⭐ ¡dado!' : 'No se pudo dar el punto'); autolock(); M = null; R = null; P = null; vistaCarga(); return cargar();
+  }
+  if (T('[data-reto]')) {
     if (!pin) return pedirPin();
-    call({ accion: 'deshacer', nino: D.ninos[sel].nombre, pin, fecha: dia }).then(r => { if (!r.ok) aviso('No hay nada que deshacer'); autolock(); cargar(); });
+    const tipo = T('[data-reto]').dataset.reto, k = ents()[sel], cur = (D.retos[k.nombre] || {})[tipo === 'mision' ? 'mision' : 'evitar'] || '';
+    const v = prompt(tipo === 'mision' ? `Misión de hoy para ${k.nombre}:` : `¿Qué debe evitar hoy ${k.nombre}?`, cur);
+    if (v === null) return;
+    await call({ accion: 'reto', nino: k.nombre, tipo, texto: v, fecha: dia, pin }); autolock(); return cargar();
+  }
+  if (T('.tabs button')) { vista = T('.tabs button').dataset.v; render(); return vistaCarga(); }
+  if (T('.seg button')) { modo = T('.seg button').dataset.r; return renderRes(); }
+  if (T('[data-pi]')) { selP = +T('[data-pi]').dataset.pi; return renderPre(); }
+  if (T('.tile.r')) {
+    const b = T('.tile.r'), r = P.rec.find(x => x.nombre === b.dataset.rc), k = D.ninos[selP];
+    if (!pin) return pedirPin();
+    if (!r.coste) return aviso('Falta poner el coste en la hoja Recompensas');
+    if (P.saldos[k.nombre] < r.coste) return aviso(`A ${k.nombre} aún le faltan estrellas ⭐`);
+    if (!confirm(`¿Canjear "${r.nombre}" por ${r.coste} ⭐ para ${k.nombre}?`)) return;
+    const x = await call({ accion: 'canjear', nino: k.nombre, recompensa: r.nombre, pin });
+    aviso(x.ok ? `🎉 ${r.emoji} ${r.nombre} para ${k.nombre}` : 'No se pudo canjear'); autolock(); P = null; return vistaCarga();
+  }
+  if (T('.kid') && T('.kid').dataset.i !== undefined) { sel = +T('.kid').dataset.i; return render(); }
+  if (T('.tile')) return puntuar(T('.tile'));
+  if (T('#lock')) return pin ? bloquear() : pedirPin();
+  if (T('#prev')) return irA(mover(-1));
+  if (T('#next')) return dia < hoy() && irA(mover(1));
+  if (T('#fecha')) { try { $('#fecha').showPicker(); } catch (err) {} return; }
+  if (T('#undo')) {
+    if (!pin) return pedirPin();
+    const r = await call({ accion: 'deshacer', nino: ents()[sel].nombre, pin, fecha: dia });
+    if (!r.ok) aviso('No hay nada que deshacer'); autolock(); R = M = P = null; cargar();
   }
 });
 $('#fecha').onchange = e => { if (e.target.value && e.target.value <= hoy()) irA(e.target.value); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && D) { dia = dia > hoy() ? hoy() : dia; cargar(); R = null; if (vista === 'res') cargarRes(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) { dia = dia > hoy() ? hoy() : dia; R = M = P = null; cargar(); vistaCarga(); } });
 cargar();
 </script>
 </body>

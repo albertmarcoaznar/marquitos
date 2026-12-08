@@ -51,25 +51,51 @@ dialog::backdrop{background:rgba(29,43,83,.5)}
 .dots i{width:18px;height:18px;border-radius:50%;background:#d6e4ee}.dots i.f{background:var(--ink)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pad button{font-weight:800;font-size:28px;height:64px;border:0;border-radius:18px;background:#EAF4FA}
+.tabs,.seg{display:flex;gap:8px;margin:4px 0 12px}
+.tabs button,.seg button{flex:1;border:0;border-radius:18px;padding:10px;background:var(--card);box-shadow:0 3px 0 var(--sh);font-weight:800;font-size:20px}
+.tabs .on,.seg .on{background:var(--ink);color:#fff}
+.date{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.date button{width:56px;height:56px;border:0;border-radius:50%;background:var(--card);box-shadow:0 3px 0 var(--sh);font-size:22px}
+.date button:disabled{opacity:.3}
+.date label{position:relative;flex:1;text-align:center;background:var(--card);border-radius:20px;padding:10px;font-size:24px;font-weight:800;box-shadow:0 3px 0 var(--sh)}
+.date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.per{background:var(--card);border-radius:24px;padding:12px 14px;margin-bottom:12px;box-shadow:0 4px 0 var(--sh)}
+.per h3{margin:0 0 6px;font-size:20px;text-transform:capitalize}
+.fila{display:grid;grid-template-columns:36px 1fr 96px;gap:10px;align-items:center;margin:6px 0}
+.mini{font-size:28px;line-height:1;text-align:center}.mp{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
+.bar{background:#EAF4FA;border-radius:10px;height:22px;overflow:hidden}.bar i{display:block;height:100%;border-radius:10px}
+.num{text-align:right;line-height:1.1}.num small{display:block;font-size:13px;opacity:.7;font-weight:600}.neg{color:#c0392b}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
 <header><h1>⭐ Marquitos</h1><button id="lock" aria-label="Candado de papá y mamá">🔒</button></header>
+<nav class="tabs"><button data-v="dia" class="on">📅 Día</button><button data-v="res">📊 Resumen</button></nav>
 <div id="msg">Cargando ⭐</div>
 <main id="app" hidden>
+<section id="v-dia">
+  <div class="date"><button id="prev" aria-label="Día anterior">◀</button><label><span id="dtxt"></span><input type="date" id="fecha"></label><button id="next" aria-label="Día siguiente">▶</button></div>
   <div class="kids" id="kids"></div>
   <h2 id="h-pos"></h2><div class="grid" id="pos"></div>
   <h2>Uy… ¡a mejorar!</h2><div class="grid" id="neg"></div>
   <h2>Mi semana</h2><div class="path" id="path"></div>
   <div class="foot"><button id="undo">↩️ Deshacer</button><span id="chips"></span></div>
+</section>
+<section id="v-res" hidden>
+  <div class="seg"><button data-r="s" class="on">Semanas</button><button data-r="m">Meses</button></div>
+  <div id="rlist"></div>
+</section>
 </main>
 <dialog id="dlg"><div class="dots" id="dots"></div><div class="pad" id="pad"></div></dialog>
 <input type="file" id="file" accept="image/*" hidden>
 <div id="toast" hidden></div>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbzShpuVMRz1rckEEcfDdO2-yhnLndoHyqBAX86497GFwdCt8pFtUA-8gOrE-9ffDFkV3A/exec';
-let D = null, sel = 0, pin = null, lockT, fotoDe = 0;
+let D = null, R = null, sel = 0, pin = null, lockT, fotoDe = 0, vista = 'dia', modo = 's', req = 0, loading = false;
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const hoy = () => ymd(new Date());
+let dia = hoy();
+const mover = n => { const d = new Date(dia + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
 const $ = s => document.querySelector(s);
 const call = o => fetch(API + '?' + new URLSearchParams(o)).then(r => r.json());
 
@@ -93,31 +119,61 @@ function avatar(n, i) {
   return `<span class="av" style="--c:${n.color}">${base}${pin ? `<span class="cam" data-foto="${i}">📷</span>` : ''}</span>`;
 }
 
+function fechaUI() {
+  const t = hoy(), ayer = (() => { const d = new Date(t + "T12:00:00"); d.setDate(d.getDate() - 1); return ymd(d); })();
+  $('#dtxt').textContent = dia === t ? '📅 Hoy' : dia === ayer ? '📅 Ayer' : '📅 ' + new Date(dia + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  $('#fecha').value = dia; $('#fecha').max = t; $('#next').disabled = dia >= t;
+}
+
 function render() {
-  const k = D.ninos[sel], t = D.totales[k.nombre];
   document.body.classList.toggle('locked', !pin);
   $('#lock').textContent = pin ? '🔓' : '🔒';
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === vista));
+  $('#v-dia').hidden = vista !== 'dia'; $('#v-res').hidden = vista !== 'res';
+  if (vista === 'res') return renderRes();
+  fechaUI();
+  const k = D.ninos[sel], esHoy = dia === hoy();
   $('#kids').innerHTML = D.ninos.map((n, i) => {
     const x = D.totales[n.nombre];
-    return `<button class="kid ${i === sel ? 'on' : ''}" style="--c:${n.color}" data-i="${i}">${avatar(n, i)}<div class="nm">${n.nombre}</div><div class="st">⭐ ${x.semana}</div><div class="hy">hoy ${sig(x.hoy)}</div></button>`;
+    return `<button class="kid ${i === sel ? 'on' : ''}" style="--c:${n.color}" data-i="${i}">${avatar(n, i)}<div class="nm">${n.nombre}</div><div class="st">⭐ ${x.dia}</div><div class="hy">semana ${x.semana}</div></button>`;
   }).join('');
   $('#h-pos').textContent = `${k.nombre}: ¡bien hecho!`;
   const tile = x => `<button class="tile ${x.puntos > 0 ? 'p' : 'n'}" data-t="${x.nombre}" data-p="${x.puntos}"><span class="v">${sig(x.puntos)}</span><span class="e">${x.emoji}</span><span class="l">${x.nombre}</span></button>`;
   $('#pos').innerHTML = D.tareas.filter(x => x.puntos > 0).map(tile).join('');
   $('#neg').innerHTML = D.tareas.filter(x => x.puntos < 0).map(tile).join('');
-  const n = Math.min(D.meta, 30), lleno = Math.round(Math.max(0, Math.min(t.semana, D.meta)) / D.meta * n);
+  const t = D.totales[k.nombre], n = Math.min(D.meta, 30), lleno = Math.round(Math.max(0, Math.min(t.semana, D.meta)) / D.meta * n);
   $('#path').innerHTML = Array.from({ length: n }, (_, i) => `<span class="s ${i < lleno ? 'f' : ''}">⭐</span>`).join('') + `<span class="prize">${D.premio}</span>`;
   $('#undo').textContent = `↩️ Deshacer ${k.nombre}`;
-  $('#chips').innerHTML = D.ultimos.map(x => `<span class="chip ${x.p < 0 ? 'n' : ''}">${x.e} ${sig(x.p)} ${x.n}</span>`).join(' ');
+  $('#chips').innerHTML = D.delDia.length ? D.delDia.map(x => `<span class="chip ${x.p < 0 ? 'n' : ''}">${x.e} ${sig(x.p)} ${x.n}</span>`).join(' ') : `<span class="chip">${esHoy ? 'Hoy' : 'Ese día'} aún sin méritos</span>`;
 }
 
-async function cargar() {
-  try {
-    const r = await call({});
-    if (!r.ok) throw 0;
-    D = r; $('#msg').hidden = true; $('#app').hidden = false; render();
-  } catch (e) { $('#msg').hidden = false; $('#msg').textContent = 'No se puede conectar 😕 Revisa la URL del script.'; }
+const mini = n => n.foto ? `<img class="mp" src="${n.foto}" alt="">` : n.emoji;
+const etq = k => modo === 's'
+  ? 'Semana del ' + new Date(k + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
+  : new Date(k + '-15T12:00:00').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+function renderRes() {
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.r === modo));
+  if (!R) return $('#rlist').textContent = 'Cargando ⭐';
+  const arr = R[modo === 's' ? 'semanas' : 'meses'];
+  const max = Math.max(1, ...arr.flatMap(x => D.ninos.map(n => x.d[n.nombre].p - x.d[n.nombre].n)));
+  $('#rlist').innerHTML = arr.map((x, i) => `<div class="per"><h3>${etq(x.k)}${i === 0 ? ' (ahora)' : ''}</h3>` + D.ninos.map(n => {
+    const v = x.d[n.nombre], net = v.p - v.n;
+    return `<div class="fila"><span class="mini">${mini(n)}</span><span class="bar"><i style="width:${Math.max(0, net) / max * 100}%;background:${n.color}"></i></span><span class="num"><b class="${net < 0 ? 'neg' : ''}">⭐ ${net}</b><small>👍${v.p} 👎${v.n}</small></span></div>`;
+  }).join('') + '</div>').join('');
 }
+async function cargarRes() { try { const r = await call({ accion: 'resumen' }); if (r.ok) { R = r; renderRes(); } } catch (e) { aviso('Sin conexión'); } }
+
+async function cargar() {
+  const my = ++req; loading = true;
+  try {
+    const r = await call({ fecha: dia });
+    if (!r.ok) throw 0;
+    if (my !== req) return;
+    D = r; $('#msg').hidden = true; $('#app').hidden = false; render();
+  } catch (e) { if (my === req) { $('#msg').hidden = false; $('#msg').textContent = 'No se puede conectar 😕 Revisa la URL del script.'; } }
+  finally { if (my === req) loading = false; }
+}
+function irA(f) { dia = f; fechaUI(); cargar(); }
 
 function pop(el, p) {
   const r = el.getBoundingClientRect(), s = document.createElement('div');
@@ -150,13 +206,14 @@ function pedirPin() {
 
 async function puntuar(el) {
   if (!pin) return pedirPin();
+  if (loading) return;
   const k = D.ninos[sel], p = +el.dataset.p, t = D.totales[k.nombre];
-  t.hoy += p; t.semana += p;
-  D.ultimos.unshift({ n: k.nombre, e: el.querySelector('.e').textContent, p }); D.ultimos.length = Math.min(D.ultimos.length, 8);
+  t.dia += p; t.semana += p; R = null;
+  D.delDia.unshift({ n: k.nombre, e: el.querySelector('.e').textContent, p });
   p > 0 ? bien() : mal(); if (navigator.vibrate) navigator.vibrate(p > 0 ? 30 : [60, 40, 60]);
   pop(el, p); render(); autolock();
   try {
-    const r = await call({ accion: 'anotar', nino: k.nombre, tarea: el.dataset.t, pin });
+    const r = await call({ accion: 'anotar', nino: k.nombre, tarea: el.dataset.t, pin, fecha: dia });
     if (!r.ok) { if (r.error === 'pin') bloquear(); aviso('No se pudo guardar'); cargar(); }
   } catch (e) { aviso('Sin conexión'); cargar(); }
 }
@@ -190,12 +247,19 @@ document.addEventListener('click', e => {
   const kid = e.target.closest('.kid'); if (kid) { sel = +kid.dataset.i; return render(); }
   const tile = e.target.closest('.tile'); if (tile) return puntuar(tile);
   if (e.target.closest('#lock')) return pin ? bloquear() : pedirPin();
+  const tab = e.target.closest('.tabs button');
+  if (tab) { vista = tab.dataset.v; render(); if (vista === 'res' && !R) cargarRes(); return; }
+  const seg = e.target.closest('.seg button'); if (seg) { modo = seg.dataset.r; return renderRes(); }
+  if (e.target.closest('#prev')) return irA(mover(-1));
+  if (e.target.closest('#next')) return dia < hoy() && irA(mover(1));
+  if (e.target.closest('#fecha')) { try { $('#fecha').showPicker(); } catch (err) {} return; }
   if (e.target.closest('#undo')) {
     if (!pin) return pedirPin();
-    call({ accion: 'deshacer', nino: D.ninos[sel].nombre, pin }).then(r => { if (!r.ok) aviso('No hay nada que deshacer'); autolock(); cargar(); });
+    call({ accion: 'deshacer', nino: D.ninos[sel].nombre, pin, fecha: dia }).then(r => { if (!r.ok) aviso('No hay nada que deshacer'); autolock(); cargar(); });
   }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && D) cargar(); });
+$('#fecha').onchange = e => { if (e.target.value && e.target.value <= hoy()) irA(e.target.value); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) { dia = dia > hoy() ? hoy() : dia; cargar(); R = null; if (vista === 'res') cargarRes(); } });
 cargar();
 </script>
 </body>

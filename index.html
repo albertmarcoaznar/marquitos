@@ -17,8 +17,8 @@ h2{font-size:22px;margin:20px 4px 8px}
 button{font:inherit;color:inherit;cursor:pointer}
 #lock{font-size:28px;border:0;background:var(--card);border-radius:50%;width:56px;height:56px;box-shadow:0 3px 0 var(--sh)}
 .tabs,.seg{display:flex;gap:6px;margin:4px 0 12px}
-.tabs button,.seg button{flex:1;border:0;border-radius:18px;padding:6px 2px;background:var(--card);box-shadow:0 3px 0 var(--sh);font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center}
-.seg button{font-size:20px;padding:10px}.tabs b{font-size:24px;line-height:1.1}
+.tabs button,.seg button{flex:1;border:0;border-radius:18px;padding:6px 2px;background:var(--card);box-shadow:0 3px 0 var(--sh);font-weight:800;font-size:12px;display:flex;flex-direction:column;align-items:center}
+.seg button{font-size:20px;padding:10px}.tabs b{font-size:22px;line-height:1.1}.seg.s2 button{font-size:16px;padding:8px 4px}
 .tabs .on,.seg .on{background:var(--ink);color:#fff}
 .date{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .date button{width:56px;height:56px;border:0;border-radius:50%;background:var(--card);box-shadow:0 3px 0 var(--sh);font-size:22px}
@@ -63,6 +63,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dar{margin-top:4px;border:0;border-radius:12px;background:var(--ok);color:#fff;padding:2px 8px;font-size:13px}
 .pend{position:absolute;top:2px;left:6px;font-size:16px}
 .pcan{margin-top:14px}
+.got{position:absolute;top:5px;left:7px;font-size:22px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}.got b{font-size:13px;color:#fff}
+.chartbox{overflow-x:auto;background:var(--card);border-radius:24px;padding:10px 6px;box-shadow:0 4px 0 var(--sh)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin:10px 4px}.leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+.sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .pop{position:fixed;font-size:46px;font-weight:800;pointer-events:none;z-index:9;animation:up .9s ease-out forwards}
 @keyframes up{from{opacity:1;transform:translate(-50%,0) scale(.6)}to{opacity:0;transform:translate(-50%,-130px) scale(1.4)}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
@@ -81,7 +85,7 @@ dialog::backdrop{background:rgba(29,43,83,.5)}
 <header><h1>⭐ Marquitos</h1><button id="lock" aria-label="Candado de papá y mamá">🔒</button></header>
 <nav class="tabs">
   <button data-v="dia" class="on"><b>📅</b>Día</button><button data-v="res"><b>📊</b>Resumen</button>
-  <button data-v="med"><b>🏅</b>Medallas</button><button data-v="pre"><b>🎁</b>Premios</button>
+  <button data-v="med"><b>🏅</b>Medallas</button><button data-v="pre"><b>🎁</b>Premios</button><button data-v="ana"><b>📈</b>Análisis</button>
 </nav>
 <div id="msg">Cargando ⭐</div>
 <main id="app" hidden>
@@ -99,6 +103,10 @@ dialog::backdrop{background:rgba(29,43,83,.5)}
   <div id="rlist"></div>
 </section>
 <section id="v-med" hidden><div id="mlist"></div></section>
+<section id="v-ana" hidden>
+  <div class="seg s2" id="aent"></div><div class="seg s2" id="adias"></div>
+  <div id="asum" class="sum"></div><div class="chartbox" id="achart"></div><div class="leg" id="aleg"></div>
+</section>
 <section id="v-pre" hidden>
   <div class="kids two" id="pkids"></div>
   <h2>Premios</h2><div class="grid" id="prec"></div>
@@ -110,7 +118,7 @@ dialog::backdrop{background:rgba(29,43,83,.5)}
 <div id="toast" hidden></div>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbzShpuVMRz1rckEEcfDdO2-yhnLndoHyqBAX86497GFwdCt8pFtUA-8gOrE-9ffDFkV3A/exec';
-let D = null, R = null, M = null, P = null, sel = 0, selP = 0, pin = null, lockT, fotoDe = 0, vista = 'dia', modo = 's', req = 0, loading = false, sup = false, lp, tt;
+let D = null, R = null, M = null, P = null, A = null, AD = { days: [] }, aEnt = 'todos', aDias = 14, sel = 0, selP = 0, pin = null, lockT, fotoDe = 0, vista = 'dia', modo = 's', req = 0, loading = false, sup = false, lp, tt;
 const $ = s => document.querySelector(s);
 const call = o => fetch(API + '?' + new URLSearchParams(o)).then(r => r.json());
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -152,8 +160,8 @@ function render() {
   document.body.classList.toggle('locked', !pin);
   $('#lock').textContent = pin ? '🔓' : '🔒';
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === vista));
-  ['dia', 'res', 'med', 'pre'].forEach(v => $('#v-' + v).hidden = v !== vista);
-  ({ dia: renderDia, res: renderRes, med: renderMed, pre: renderPre })[vista]();
+  ['dia', 'res', 'med', 'pre', 'ana'].forEach(v => $('#v-' + v).hidden = v !== vista);
+  ({ dia: renderDia, res: renderRes, med: renderMed, pre: renderPre, ana: renderAna })[vista]();
 }
 
 function renderDia() {
@@ -169,7 +177,8 @@ function renderDia() {
     (r.evitar || pin ? `<button class="ban e" data-reto="evitar">🚫 Hoy evitamos: <b>${esc(r.evitar) || 'toca para elegir'}</b> <i>${pin ? '✏️' : ''}</i></button>` : '');
   $('#h-pos').textContent = `${k.nombre}: ¡bien hecho!`;
   $('#h-sem').textContent = eq ? 'Semana del equipo' : 'Mi semana';
-  const tile = x => `<button class="tile ${x.puntos > 0 ? 'p' : 'n'}" data-t="${esc(x.nombre)}" data-p="${x.puntos}" data-d="${esc(x.desc)}" title="${esc(x.desc)}"><span class="v">${sig(x.puntos)}</span><span class="e">${x.emoji}</span><span class="l">${x.nombre}</span></button>`;
+  const cnt = {}; D.delDia.forEach(x => { if (x.n === k.nombre) cnt[x.t] = (cnt[x.t] || 0) + 1; });
+  const tile = x => `<button class="tile ${x.puntos > 0 ? 'p' : 'n'}" data-t="${esc(x.nombre)}" data-p="${x.puntos}" data-d="${esc(x.desc)}" title="${esc(x.desc)}">${cnt[x.nombre] ? `<span class="got">⭐${cnt[x.nombre] > 1 ? '<b>' + cnt[x.nombre] + '</b>' : ''}</span>` : ''}<span class="v">${sig(x.puntos)}</span><span class="e">${x.emoji}</span><span class="l">${x.nombre}</span></button>`;
   const ts = D.tareas.filter(x => (x.ambito === 'equipo') === eq);
   $('#pos').innerHTML = ts.filter(x => x.puntos > 0).map(tile).join('');
   $('#neg').innerHTML = ts.filter(x => x.puntos < 0).map(tile).join('');
@@ -205,9 +214,50 @@ function renderMed() {
 function renderPre() {
   if (!P) return $('#prec').textContent = 'Cargando ⭐';
   const k = D.ninos[selP], s = P.saldos[k.nombre];
-  $('#pkids').innerHTML = D.ninos.map((n, i) => `<button class="kid ${i === selP ? 'on' : ''}" style="--c:${n.color}" data-pi="${i}">${avatar(n, i).replace(/<span class="cam".*?<\/span>/, '')}<div class="nm">${n.nombre}</div><div class="st">⭐ ${P.saldos[n.nombre]}</div></button>`).join('');
+  $('#pkids').innerHTML = D.ninos.map((n, i) => `<button class="kid ${i === selP ? 'on' : ''}" style="--c:${n.color}" data-pi="${i}">${avatar(n, i).replace(/<span class="cam".*?<\/span>/, '')}<div class="nm">${n.nombre}</div><div class="st">⭐ ${P.saldos[n.nombre]}</div><div class="hy">incl. 🤝 ${P.eq > 0 ? '+' : ''}${P.eq} del equipo</div></button>`).join('');
   $('#prec').innerHTML = P.rec.map(r => `<button class="tile r ${r.coste && s >= r.coste ? '' : 'no'}" data-rc="${esc(r.nombre)}" data-d="${esc(r.desc)}" title="${esc(r.desc)}"><span class="v">${r.coste ? '⭐ ' + r.coste : '—'}</span><span class="e">${r.emoji}</span><span class="l">${r.nombre}</span></button>`).join('');
   $('#pcan').innerHTML = P.canjes.length ? 'Últimos canjes: ' + P.canjes.map(c => `<span class="chip">${c.e} ${c.n} · ${c.f.slice(8)}/${c.f.slice(5, 7)}</span>`).join(' ') : '';
+}
+
+function renderAna() {
+  const E = ents();
+  $('#aent').innerHTML = ['todos'].concat(E.map(n => n.nombre)).map(x => `<button data-ae="${esc(x)}" class="${x === aEnt ? 'on' : ''}">${x === 'todos' ? '👫 Los dos' : esc(x)}</button>`).join('');
+  $('#adias').innerHTML = [7, 14, 30].map(n => `<button data-ad="${n}" class="${n === aDias ? 'on' : ''}">${n} días</button>`).join('');
+  if (!A) return $('#achart').textContent = 'Cargando ⭐';
+  const multi = aEnt === 'todos', ser = multi ? D.ninos.map(n => ({ k: n.nombre, c: n.color })) : [{ k: aEnt }];
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const days = A.dias.map(d => {
+    const up = ser.map(s => (d.d[s.k] || { p: 0 }).p), dn = ser.map(s => (d.d[s.k] || { n: 0 }).n), net = sum(up) - sum(dn), fl = new Date(d.f + 'T12:00:00');
+    const txt = fl.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + ser.map((s, j) => `${s.k}: 👍${up[j]} 👎${dn[j]}`).join(' · ') + ` = ⭐ ${net}`;
+    return { f: d.f, fl, up, dn, net, txt };
+  });
+  AD = { days };
+  const maxU = Math.max(1, ...days.map(d => sum(d.up))), maxD = Math.max(0, ...days.map(d => sum(d.dn)));
+  const Hp = 170, top = 18, step = 30, bw = 22, W = 44 + days.length * step, sc = Hp / (maxU + maxD), y0 = top + maxU * sc;
+  const col = (s, down) => multi ? s.c : (down ? '#FF5D5D' : '#2FBF71');
+  let g = `<line x1="40" x2="${W}" y1="${y0}" y2="${y0}" stroke="#1D2B53" stroke-width="1.5"/>`;
+  [maxU, -maxD].forEach(v => { if (v) g += `<line x1="40" x2="${W}" y1="${y0 - v * sc}" y2="${y0 - v * sc}" stroke="#d6e4ee" stroke-dasharray="3 3"/><text x="36" y="${y0 - v * sc + 4}" text-anchor="end" font-size="11" fill="#1D2B53">${v}</text>`; });
+  g += `<text x="36" y="${y0 + 4}" text-anchor="end" font-size="11" fill="#1D2B53">0</text>`;
+  const pts = [];
+  days.forEach((d, i) => {
+    const x = 44 + i * step; let cu = 0, cd = 0;
+    ser.forEach((s, j) => {
+      const hu = d.up[j] * sc, hd = d.dn[j] * sc;
+      if (hu) g += `<rect x="${x}" y="${y0 - cu - hu}" width="${bw}" height="${hu}" rx="3" fill="${col(s)}"/>`;
+      if (hd) g += `<rect x="${x}" y="${y0 + cd}" width="${bw}" height="${hd}" rx="3" fill="${col(s, 1)}" opacity="${multi ? .45 : 1}"/>`;
+      cu += hu; cd += hd;
+    });
+    pts.push([x + bw / 2, y0 - d.net * sc]);
+    g += `<text x="${x + bw / 2}" y="${top + Hp + 12}" text-anchor="middle" font-size="10" fill="#1D2B53">${d.fl.getDate()}</text><text x="${x + bw / 2}" y="${top + Hp + 23}" text-anchor="middle" font-size="9" fill="#1D2B53" opacity=".6">${d.fl.toLocaleDateString('es-ES', { weekday: 'narrow' })}</text>`;
+    g += `<rect data-bar="${i}" x="${x - 4}" y="0" width="${step}" height="${top + Hp + 26}" fill="transparent"/>`;
+  });
+  g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#1D2B53" stroke-width="2" pointer-events="none"/>` + pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#fff" stroke="#1D2B53" stroke-width="2" pointer-events="none"/>`).join('');
+  const box = $('#achart');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${top + Hp + 28}" style="width:${days.length > 14 ? W + 'px' : '100%'};height:auto;display:block">${g}</svg>`;
+  box.scrollLeft = box.scrollWidth;
+  const nets = days.map(d => d.net), tot = sum(nets), best = days[nets.indexOf(Math.max(...nets))];
+  $('#asum').innerHTML = `<span class="chip">Total ⭐ ${tot}</span><span class="chip">Media ⭐ ${(tot / days.length).toFixed(1)}/día</span><span class="chip">Mejor día ⭐ ${best.net} (${best.fl.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })})</span>`;
+  $('#aleg').innerHTML = (multi ? ser.map(s => `<span><i style="background:${s.c}"></i>${esc(s.k)}</span>`).join('') + '<span>arriba: sumados · abajo (más claro): restados</span>' : '<span><i style="background:#2FBF71"></i>Sumados</span><span><i style="background:#FF5D5D"></i>Restados</span>') + '<span>● línea: neto del día · toca una barra</span>';
 }
 
 async function cargar() {
@@ -220,8 +270,8 @@ async function cargar() {
   } catch (e) { if (my === req) { $('#msg').hidden = false; $('#msg').textContent = 'No se puede conectar 😕 Revisa la URL del script.'; } }
   finally { if (my === req) loading = false; }
 }
-const vistaCarga = () => { if (vista === 'res' && !R) cargarX('resumen', r => R = r); if (vista === 'med' && !M) cargarX('medallas', r => M = r); if (vista === 'pre' && !P) cargarX('premios', r => P = r); };
-async function cargarX(accion, set) { try { const r = await call({ accion }); if (r.ok) { set(r); render(); } } catch (e) { aviso('Sin conexión'); } }
+const vistaCarga = () => { if (vista === 'res' && !R) cargarX('resumen', r => R = r); if (vista === 'med' && !M) cargarX('medallas', r => M = r); if (vista === 'pre' && !P) cargarX('premios', r => P = r); if (vista === 'ana' && !A) cargarX('dias', r => A = r, { n: aDias }); };
+async function cargarX(accion, set, extra = {}) { try { const r = await call({ accion, ...extra }); if (r.ok) { set(r); render(); } } catch (e) { aviso('Sin conexión'); } }
 function irA(f) { dia = f; fechaUI(); cargar(); }
 
 function pop(el, p) {
@@ -257,8 +307,8 @@ async function puntuar(el) {
   if (loading) return;
   const k = ents()[sel], p = +el.dataset.p, t = D.totales[k.nombre], r = D.retos[k.nombre] || {};
   const nota = el.dataset.t === 'Misión del día' ? r.mision : el.dataset.t === 'Reto a evitar' ? r.evitar : '';
-  t.dia += p; t.semana += p; R = M = P = null;
-  D.delDia.unshift({ n: k.nombre, e: el.querySelector('.e').textContent, p, nota: nota || '' });
+  t.dia += p; t.semana += p; R = M = P = A = null;
+  D.delDia.unshift({ n: k.nombre, e: el.querySelector('.e').textContent, p, t: el.dataset.t, nota: nota || '' });
   p > 0 ? bien() : mal(); if (navigator.vibrate) navigator.vibrate(p > 0 ? 30 : [60, 40, 60]);
   pop(el, p); render(); autolock();
   try {
@@ -303,7 +353,7 @@ document.addEventListener('click', async e => {
   if (T('[data-foto]')) { fotoDe = +T('[data-foto]').dataset.foto; return $('#file').click(); }
   if (T('[data-dar]')) {
     const b = T('[data-dar]'), r = await call({ accion: 'darmedalla', nino: b.dataset.n, medalla: b.dataset.dar, pin });
-    aviso(r.ok ? '+1 ⭐ ¡dado!' : 'No se pudo dar el punto'); autolock(); M = null; R = null; P = null; vistaCarga(); return cargar();
+    aviso(r.ok ? '+1 ⭐ ¡dado!' : 'No se pudo dar el punto'); autolock(); M = null; R = null; P = null; A = null; vistaCarga(); return cargar();
   }
   if (T('[data-reto]')) {
     if (!pin) return pedirPin();
@@ -313,7 +363,10 @@ document.addEventListener('click', async e => {
     await call({ accion: 'reto', nino: k.nombre, tipo, texto: v, fecha: dia, pin }); autolock(); return cargar();
   }
   if (T('.tabs button')) { vista = T('.tabs button').dataset.v; render(); return vistaCarga(); }
-  if (T('.seg button')) { modo = T('.seg button').dataset.r; return renderRes(); }
+  if (T('[data-r]')) { modo = T('[data-r]').dataset.r; return renderRes(); }
+  if (T('[data-ae]')) { aEnt = T('[data-ae]').dataset.ae; return renderAna(); }
+  if (T('[data-ad]')) { aDias = +T('[data-ad]').dataset.ad; A = null; renderAna(); return vistaCarga(); }
+  if (T('[data-bar]')) return aviso(AD.days[+T('[data-bar]').dataset.bar].txt, 4000);
   if (T('[data-pi]')) { selP = +T('[data-pi]').dataset.pi; return renderPre(); }
   if (T('.tile.r')) {
     const b = T('.tile.r'), r = P.rec.find(x => x.nombre === b.dataset.rc), k = D.ninos[selP];
@@ -333,11 +386,11 @@ document.addEventListener('click', async e => {
   if (T('#undo')) {
     if (!pin) return pedirPin();
     const r = await call({ accion: 'deshacer', nino: ents()[sel].nombre, pin, fecha: dia });
-    if (!r.ok) aviso('No hay nada que deshacer'); autolock(); R = M = P = null; cargar();
+    if (!r.ok) aviso('No hay nada que deshacer'); autolock(); R = M = P = A = null; cargar();
   }
 });
 $('#fecha').onchange = e => { if (e.target.value && e.target.value <= hoy()) irA(e.target.value); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && D) { dia = dia > hoy() ? hoy() : dia; R = M = P = null; cargar(); vistaCarga(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) { dia = dia > hoy() ? hoy() : dia; R = M = P = A = null; cargar(); vistaCarga(); } });
 cargar();
 </script>
 </body>
